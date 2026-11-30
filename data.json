@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796002989842,
+  "_modifiedAt": 1796002996606,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3156,14 +3156,6 @@
       "note": "社保"
     },
     {
-      "id": "mx057tsi131jb",
-      "date": "2026-11-28",
-      "type": "out",
-      "cat": "梁根",
-      "amount": 5,
-      "note": "游戏点卡"
-    },
-    {
       "id": "mx0585wlejzr2",
       "date": "2026-11-27",
       "type": "out",
@@ -3186,14 +3178,6 @@
       "cat": "早中晚餐",
       "amount": 37.7,
       "note": "午餐"
-    },
-    {
-      "id": "mx064872skpqd",
-      "date": "2026-11-28",
-      "type": "out",
-      "cat": "梁根",
-      "amount": 10,
-      "note": "游戏点卡"
     },
     {
       "id": "mx2ls6v4fdy9k",
