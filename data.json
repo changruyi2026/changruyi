@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796001817259,
+  "_modifiedAt": 1796002946752,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3193,6 +3193,14 @@
       "type": "out",
       "cat": "梁根",
       "amount": 10,
+      "note": "游戏点卡"
+    },
+    {
+      "id": "mx2ls6v4fdy9k",
+      "date": "2026-11-29",
+      "type": "out",
+      "cat": "梁根",
+      "amount": 5,
       "note": "游戏点卡"
     }
   ],
