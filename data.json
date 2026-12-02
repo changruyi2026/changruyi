@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796175129272,
+  "_modifiedAt": 1796175372986,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3313,6 +3313,14 @@
       "type": "out",
       "cat": "买菜零食",
       "amount": 244.5,
+      "note": "山姆"
+    },
+    {
+      "id": "mx5gfvsqojovz",
+      "date": "2026-12-02",
+      "type": "out",
+      "cat": "买菜零食",
+      "amount": 109.9,
       "note": "山姆"
     }
   ],
