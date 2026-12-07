@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796626406638,
+  "_modifiedAt": 1796630766455,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3522,6 +3522,14 @@
       "cat": "梁根",
       "amount": 50,
       "note": "话费"
+    },
+    {
+      "id": "mxczkbv1dsw4h",
+      "date": "2026-12-07",
+      "type": "in",
+      "cat": "梁根",
+      "amount": 1500,
+      "note": ""
     }
   ],
   "xhs": {
