@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796606829882,
+  "_modifiedAt": 1796606850303,
   "home": {
     "rest": [
       "2026-08-01",
@@ -5364,6 +5364,13 @@
       {
         "id": "mxclbi2icx4zl",
         "date": "2026-12-06",
+        "time": "09:27",
+        "medMg": 0,
+        "note": ""
+      },
+      {
+        "id": "mxclbxtr0wdtb",
+        "date": "2026-12-07",
         "time": "09:27",
         "medMg": 0,
         "note": ""
