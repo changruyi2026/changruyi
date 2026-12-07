@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796606850303,
+  "_modifiedAt": 1796606878708,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3418,6 +3418,14 @@
       "cat": "小红薯",
       "amount": 720,
       "note": "班布迪"
+    },
+    {
+      "id": "mxclcjqsqiz2l",
+      "date": "2026-12-06",
+      "type": "out",
+      "cat": "居家购物",
+      "amount": 30,
+      "note": "洗发"
     }
   ],
   "xhs": {
