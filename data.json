@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796606954170,
+  "_modifiedAt": 1796606971551,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3474,6 +3474,14 @@
       "cat": "居家购物",
       "amount": 50,
       "note": "玩具"
+    },
+    {
+      "id": "mxclejdrxvkr3",
+      "date": "2026-12-04",
+      "type": "out",
+      "cat": "早中晚餐",
+      "amount": 52,
+      "note": "晚餐-兰州拉面"
     }
   ],
   "xhs": {
