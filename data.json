@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796720238411,
+  "_modifiedAt": 1796720254156,
   "home": {
     "rest": [
       "2026-08-01",
@@ -6659,29 +6659,6 @@
       "id": "mxctwe8ieehz7",
       "date": "2026-12-31",
       "item": "东方新麓",
-      "type": "水下探店",
-      "status": "待出稿",
-      "account": "常如意i",
-      "deadline": "",
-      "pajing": "",
-      "quote": 0,
-      "rebatePct": 0,
-      "rebate": 0,
-      "fee": 0,
-      "net": 0,
-      "orderAmount": 0,
-      "commission": 0,
-      "disc80": 0,
-      "paidOrder": 0,
-      "paidAmt": 0,
-      "paidBack": "",
-      "look": "",
-      "boom": ""
-    },
-    {
-      "id": "mxctxqnlk6ug7",
-      "date": "2026-12-30",
-      "item": "晴子号",
       "type": "水下探店",
       "status": "待出稿",
       "account": "常如意i",
@@ -14644,6 +14621,7 @@
     }
   ],
   "deletedIds": {
-    "mw4m2xtfzewxt": 1796107637622
+    "mw4m2xtfzewxt": 1796107637622,
+    "mxctxqnlk6ug7": 1796720254156
   }
 }
