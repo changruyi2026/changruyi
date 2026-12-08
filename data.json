@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796720170995,
+  "_modifiedAt": 1796720200143,
   "home": {
     "rest": [
       "2026-08-01",
@@ -24,7 +24,13 @@
         }
       }
     ],
-    "hsReadCount": 0
+    "hsReadCount": 0,
+    "unassigned": [
+      {
+        "id": "mxegtf4f97g6v",
+        "item": "夜游钱塘江*晴西子号"
+      }
+    ]
   },
   "ledger": [
     {
