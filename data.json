@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796720257493,
+  "_modifiedAt": 1796720470361,
   "home": {
     "rest": [
       "2026-08-01",
@@ -5536,6 +5536,13 @@
         "time": "09:27",
         "medMg": 0,
         "note": ""
+      },
+      {
+        "id": "mxegyr3kqo4qq",
+        "date": "2026-12-08",
+        "time": "17:00",
+        "medMg": 0,
+        "note": ""
       }
     ],
     "poops": [
@@ -6024,6 +6031,14 @@
         "id": "mxclbebtruxfz",
         "date": "2026-12-06",
         "time": "20:26",
+        "type": "正常",
+        "vol": "通常",
+        "note": ""
+      },
+      {
+        "id": "mxegyrx5troxi",
+        "date": "2026-12-08",
+        "time": "17:00",
         "type": "正常",
         "vol": "通常",
         "note": ""
