@@ -6,7 +6,7 @@
 
 const KEY = 'changruyi_workbench_v1';
 
-const APP_VERSION = 'v89'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
+const APP_VERSION = 'v90'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
 
 
 
@@ -116,6 +116,8 @@ function defaultState() {
       countdowns: [{ id: uid(), label: '芽芽生日', lunar: { y: 2024, m: 7, d: 7, leap: false }, date: '' }],
 
       rest: [],
+
+      unassigned: [], /* 待分配清单：只需物品名称，不绑定日期/账号/金额 */
 
       hsReadCount: 0
 
@@ -745,6 +747,12 @@ function homePaidPending() {
   return list.sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+/* 待分配清单：只需物品名称，不绑定日期/账号/金额；过滤墓碑防止云端拉回已删项 */
+function homeUnassigned() {
+  const del = S.deletedIds || {};
+  return (S.home.unassigned || []).filter(x => x && x.id && !del[x.id]);
+}
+
 function renderHome() {
 
   const now = new Date();
@@ -827,6 +835,18 @@ function renderHome() {
 
 
 
+  const uaList = homeUnassigned();
+
+  const uaCount = uaList.length;
+
+  const uaItemsHTML = uaCount ? uaList.map(x => `<div class="ua-item">
+
+        <span class="ua-name">${esc(x.item || '未命名')}</span>
+
+        <button class="ua-del" data-action="ua-del" data-id="${esc(x.id)}" title="删除" type="button">✕</button>
+
+      </div>`).join('') : '<div class="ua-empty">还没有待分配的单子～</div>';
+
   const paidPending = homePaidPending();
 
   const paidTotal = paidPending.reduce((s, n) => s + (n.paidAmt || 0), 0);
@@ -859,13 +879,33 @@ function renderHome() {
 
       <div class="hero" style="grid-column:span 2">
 
-        <span class="hero-sprout">${sproutSVG(56)}</span>
+        <div class="hero-clock">
 
-        <div class="clock" id="clock">--:--<span class="sec" id="clockSec">:--</span></div>
+          <span class="hero-sprout">${sproutSVG(56)}</span>
 
-        <div class="hero-date" id="heroDate">${fmtDateCN(todayStr())} · ${now.getFullYear()}年</div>
+          <div class="clock" id="clock">--:--<span class="sec" id="clockSec">:--</span></div>
 
-        <div class="hero-quote" id="heroQuote">${esc(quote)}</div>
+          <div class="hero-date" id="heroDate">${fmtDateCN(todayStr())} · ${now.getFullYear()}年</div>
+
+          <div class="hero-quote" id="heroQuote">${esc(quote)}</div>
+
+        </div>
+
+        <div class="ua-panel">
+
+          <div class="ua-head"><span class="ua-title">🧾 待分配清单</span><span class="ua-count">${uaCount} 项</span></div>
+
+          <div class="ua-form">
+
+            <input class="input" id="uaInput" placeholder="填写物品名称" maxlength="60" />
+
+            <button class="btn btn-primary" data-action="ua-add" type="button">+ 添加</button>
+
+          </div>
+
+          <div class="ua-list">${uaItemsHTML}</div>
+
+        </div>
 
       </div>
 
@@ -892,6 +932,11 @@ function renderHome() {
   `;
 
   tickClock();
+
+  const uaInp = $('#uaInput');
+  if (uaInp) uaInp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-action="ua-add"]'); if (b) b.click(); }
+  });
 
   updateHomeBadge();
 
@@ -4361,6 +4406,26 @@ document.addEventListener('click', e => {
 
     case 'del-cd': S.home.countdowns = S.home.countdowns.filter(c => c.id !== id); save(); renderHome(); break;
 
+    /* 待分配清单：只填物品名称，不绑定任何东西 */
+    case 'ua-add': {
+      const inp = $('#uaInput');
+      const item = inp ? inp.value.trim() : '';
+      if (!item) { toast('请填写物品名称', 'warn'); break; }
+      S.home.unassigned = S.home.unassigned || [];
+      S.home.unassigned.push({ id: uid(), item });
+      if (inp) inp.value = '';
+      save(); renderHome(); toast('已加入待分配清单');
+      break;
+    }
+
+    case 'ua-del': {
+      const x = (S.home.unassigned || []).find(v => v.id === id);
+      if (x && x.id) { S.deletedIds = S.deletedIds || {}; S.deletedIds[x.id] = Date.now(); }
+      S.home.unassigned = (S.home.unassigned || []).filter(v => v.id !== id);
+      save(); renderHome();
+      break;
+    }
+
     case 'paid-goto': {
 
       const acct = el.dataset.account, ds = el.dataset.date;
@@ -5683,6 +5748,8 @@ function mergeImport(raw, cloudPriority) {
   S.ledger = pick(S.ledger, src.ledger);
 
   if (Array.isArray(src.home && src.home.rest)) S.home.rest = pick(S.home.rest, src.home.rest);
+
+  if (Array.isArray(src.home && src.home.unassigned)) S.home.unassigned = pick(S.home.unassigned || [], src.home.unassigned);
 
   /* 合并墓碑：两端删除记录互通。取较晚的删除时间。 */
 
