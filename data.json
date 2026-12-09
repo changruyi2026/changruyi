@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796793850797,
+  "_modifiedAt": 1796793869975,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3564,6 +3564,14 @@
       "cat": "红包",
       "amount": 200,
       "note": "套头镜头"
+    },
+    {
+      "id": "mxfoof4nuackw",
+      "date": "2026-12-09",
+      "type": "out",
+      "cat": "服饰类",
+      "amount": 659,
+      "note": "坦博尔"
     }
   ],
   "xhs": {
