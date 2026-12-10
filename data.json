@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796896236506,
+  "_modifiedAt": 1796896256287,
   "home": {
     "rest": [
       "2026-08-01",
@@ -6745,29 +6745,6 @@
       "fee": 0,
       "net": 0,
       "orderAmount": 0,
-      "commission": 0,
-      "disc80": 0,
-      "paidOrder": 0,
-      "paidAmt": 0,
-      "paidBack": "",
-      "look": "",
-      "boom": ""
-    },
-    {
-      "id": "mxctvpsp8qtm8",
-      "date": "2026-12-22",
-      "item": "海马体",
-      "type": "众测招募",
-      "status": "待出稿",
-      "account": "常如意i",
-      "deadline": "",
-      "pajing": "",
-      "quote": 0,
-      "rebatePct": 0,
-      "rebate": 0,
-      "fee": 10,
-      "net": 90,
-      "orderAmount": 100,
       "commission": 0,
       "disc80": 0,
       "paidOrder": 0,
@@ -14820,6 +14797,7 @@
   "deletedIds": {
     "mw4m2xtfzewxt": 1796107637622,
     "mxctxqnlk6ug7": 1796720254156,
-    "mxctwe8ieehz7": 1796720257493
+    "mxctwe8ieehz7": 1796720257493,
+    "mxctvpsp8qtm8": 1796896256287
   }
 }
