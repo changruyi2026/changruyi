@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1796965809300,
+  "_modifiedAt": 1796965859826,
   "home": {
     "rest": [
       "2026-08-01",
@@ -3652,6 +3652,14 @@
       "cat": "买菜零食",
       "amount": 57,
       "note": "叮咚"
+    },
+    {
+      "id": "mxij2rcirw8lu",
+      "date": "2026-12-07",
+      "type": "out",
+      "cat": "早中晚餐",
+      "amount": 21.9,
+      "note": "午餐"
     }
   ],
   "xhs": {
