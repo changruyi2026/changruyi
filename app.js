@@ -6,7 +6,7 @@
 
 const KEY = 'changruyi_workbench_v1';
 
-const APP_VERSION = 'v90'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
+const APP_VERSION = 'v91'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
 
 
 
@@ -753,6 +753,29 @@ function homeUnassigned() {
   return (S.home.unassigned || []).filter(x => x && x.id && !del[x.id]);
 }
 
+/* 弹窗内一行：序号 + 物品名称 */
+function uaRowHTML(no) {
+  return `<div class="ua-modal-row"><span class="ua-modal-no">${no}</span><input class="input ua-modal-input" placeholder="填写物品名称" maxlength="60" /></div>`;
+}
+
+/* 点击「+ 添加」弹出批量录入窗口，序号自动接着现有清单 */
+function openUaModal() {
+  const start = homeUnassigned().length + 1;
+  let rows = '';
+  for (let i = 0; i < 5; i++) rows += uaRowHTML(start + i);
+  openModal(`
+    <h3>🧾 添加待分配单子</h3>
+    <div class="modal-tip">序号自动接着现有清单；留空的行不会添加，可一次填多个。</div>
+    <div id="uaRows" class="ua-modal-rows">${rows}</div>
+    <button class="ua-more" data-action="ua-more-row" type="button">+ 再加一行</button>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal" type="button">取消</button>
+      <button class="btn btn-primary" data-action="ua-save" type="button">保存到清单</button>
+    </div>
+  `);
+  const f = $('#uaRows .ua-modal-input'); if (f) f.focus();
+}
+
 function renderHome() {
 
   const now = new Date();
@@ -839,7 +862,9 @@ function renderHome() {
 
   const uaCount = uaList.length;
 
-  const uaItemsHTML = uaCount ? uaList.map(x => `<div class="ua-item">
+  const uaItemsHTML = uaCount ? uaList.map((x, i) => `<div class="ua-item">
+
+        <span class="ua-no">${i + 1}</span>
 
         <span class="ua-name">${esc(x.item || '未命名')}</span>
 
@@ -893,15 +918,7 @@ function renderHome() {
 
         <div class="ua-panel">
 
-          <div class="ua-head"><span class="ua-title">🧾 待分配清单</span><span class="ua-count">${uaCount} 项</span></div>
-
-          <div class="ua-form">
-
-            <input class="input" id="uaInput" placeholder="填写物品名称" maxlength="60" />
-
-            <button class="btn btn-primary" data-action="ua-add" type="button">+ 添加</button>
-
-          </div>
+          <div class="ua-head"><span class="ua-title">🧾 待分配清单</span><button class="ua-add-btn" data-action="ua-add" type="button">+ 添加</button><span class="ua-count">${uaCount} 项</span></div>
 
           <div class="ua-list">${uaItemsHTML}</div>
 
@@ -932,11 +949,6 @@ function renderHome() {
   `;
 
   tickClock();
-
-  const uaInp = $('#uaInput');
-  if (uaInp) uaInp.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-action="ua-add"]'); if (b) b.click(); }
-  });
 
   updateHomeBadge();
 
@@ -4406,15 +4418,23 @@ document.addEventListener('click', e => {
 
     case 'del-cd': S.home.countdowns = S.home.countdowns.filter(c => c.id !== id); save(); renderHome(); break;
 
-    /* 待分配清单：只填物品名称，不绑定任何东西 */
-    case 'ua-add': {
-      const inp = $('#uaInput');
-      const item = inp ? inp.value.trim() : '';
-      if (!item) { toast('请填写物品名称', 'warn'); break; }
+    /* 待分配清单：右上角点添加 → 弹窗批量填写物品名称（带序号） */
+    case 'ua-add': openUaModal(); break;
+
+    case 'ua-more-row': {
+      const box = $('#uaRows'); if (!box) break;
+      const no = homeUnassigned().length + box.querySelectorAll('.ua-modal-row').length + 1;
+      box.insertAdjacentHTML('beforeend', uaRowHTML(no));
+      const ins = box.querySelectorAll('.ua-modal-input'); if (ins.length) ins[ins.length - 1].focus();
+      break;
+    }
+
+    case 'ua-save': {
+      const names = Array.from(document.querySelectorAll('#uaRows .ua-modal-input')).map(i => i.value.trim()).filter(Boolean);
+      if (!names.length) { toast('请至少填写一个物品名称', 'warn'); break; }
       S.home.unassigned = S.home.unassigned || [];
-      S.home.unassigned.push({ id: uid(), item });
-      if (inp) inp.value = '';
-      save(); renderHome(); toast('已加入待分配清单');
+      names.forEach(item => S.home.unassigned.push({ id: uid(), item }));
+      save(); closeModal(); renderView(currentView); toast(`已添加 ${names.length} 项到待分配清单`);
       break;
     }
 
@@ -6134,6 +6154,16 @@ function toggleMoneyHidden() {
 }
 updateMoneyEyeBtn();
 const _eyeBtn = $('#moneyEyeBtn'); if (_eyeBtn) _eyeBtn.addEventListener('click', toggleMoneyHidden);
+
+/* 待分配清单弹窗：回车跳下一行，最后一行回车直接保存 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target || !e.target.classList || !e.target.classList.contains('ua-modal-input')) return;
+  e.preventDefault();
+  const ins = Array.from(document.querySelectorAll('#uaRows .ua-modal-input'));
+  const i = ins.indexOf(e.target);
+  if (i > -1 && i < ins.length - 1) ins[i + 1].focus();
+  else { const b = document.querySelector('[data-action="ua-save"]'); if (b) b.click(); }
+});
 
 /* 版本标记：写入 localStorage；若检测到之前跑的是更旧的版本，提示刷新以彻底加载新版 */
 
