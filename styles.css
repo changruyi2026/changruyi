@@ -200,16 +200,23 @@ input,textarea,select{font-family:inherit;color:inherit}
 .ua-panel{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;background:rgba(255,255,255,.58);border:1px solid rgba(217,142,94,.28);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-sm)}
 .ua-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .ua-title{font-size:14px;font-weight:800;color:var(--ink)}
-.ua-count{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--rose-deep);background:rgba(217,142,94,.14);padding:3px 9px;border-radius:12px}
-.ua-form{display:flex;gap:8px;margin-bottom:10px}
-.ua-form .input{flex:1;min-width:0;padding:7px 10px;font-size:12.5px}
-.ua-form .btn{padding:7px 14px;font-size:12.5px;white-space:nowrap;flex-shrink:0}
-.ua-list{flex:1;min-height:0;max-height:132px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.ua-add-btn{margin-left:auto;border:none;background:var(--sage);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.ua-add-btn:hover{background:var(--sage-deep)}
+.ua-count{font-size:11.5px;font-weight:700;color:var(--rose-deep);background:rgba(217,142,94,.14);padding:3px 9px;border-radius:12px}
+.ua-list{flex:1;min-height:0;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .ua-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--card-2);border:1px solid var(--line)}
+.ua-no{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:6px;background:rgba(217,142,94,.20);color:var(--rose-deep);font-size:11px;font-weight:800;flex-shrink:0}
 .ua-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:600;color:var(--ink)}
 .ua-del{border:none;background:transparent;color:var(--ink-faint);font-size:14px;line-height:1;cursor:pointer;padding:2px 4px;flex-shrink:0}
 .ua-del:hover{color:#C0392B}
 .ua-empty{font-size:12px;color:var(--ink-faint);text-align:center;padding:14px 0}
+/* 待分配清单弹窗：带序号的批量录入行 */
+.ua-modal-rows{display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow-y:auto;padding-right:4px}
+.ua-modal-row{display:flex;align-items:center;gap:9px}
+.ua-modal-no{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;flex-shrink:0;border-radius:8px;background:rgba(217,142,94,.20);color:var(--rose-deep);font-size:12px;font-weight:800}
+.ua-modal-row .input{flex:1;min-width:0}
+.ua-more{margin-top:10px;border:1px dashed rgba(217,142,94,.55);background:transparent;color:var(--rose-deep);font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer;width:100%}
+.ua-more:hover{background:rgba(217,142,94,.10)}
 
 .countdown-card .cd-list{display:flex;flex-direction:column;gap:12px}
 .cd-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--card-2);transition:all .25s}
@@ -587,7 +594,7 @@ input,textarea,select{font-family:inherit;color:inherit}
   .hero{grid-column:auto !important;flex-direction:column;gap:18px;padding:22px 20px}
   .hero-clock{flex:none}
   .ua-panel{max-height:none}
-  .ua-list{max-height:200px}
+  .ua-list{max-height:none;overflow:visible}
   .card{padding:12px}
   .card-title{font-size:15px}
   .topbar-right{gap:8px}
