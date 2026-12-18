@@ -1,6 +1,6 @@
 /* 常如意工作台 · Service Worker（离线缓存壳，保证稳定打开） */
-const CACHE = 'changruyi-workbench-v91';
-const ASSETS = ['./', './index.html', './styles.css?v=69', './app.js?v=69', './manifest.webmanifest',
+const CACHE = 'changruyi-workbench-v92';
+const ASSETS = ['./', './index.html', './styles.css?v=92', './app.js?v=92', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
