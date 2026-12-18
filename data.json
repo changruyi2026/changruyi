@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1797557535706,
+  "_modifiedAt": 1797574473043,
   "home": {
     "rest": [
       "2026-08-01",
@@ -15090,5 +15090,69 @@
     "mxctwe8ieehz7": 1796720257493,
     "mxctvpsp8qtm8": 1796896256287,
     "mwequaaqbbzl5": 1797212983560
+  },
+  "exam": {
+    "examDate": "2027-11-06",
+    "dailyGoal": 60,
+    "checkins": [],
+    "tasks": [
+      {
+        "id": "mxslff4xrga2w",
+        "title": "通读《经济基础知识》六大模块教材",
+        "phase": 1,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4xgatwz",
+        "title": "每天固定 1 小时学习，先求听懂不求背",
+        "phase": 1,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4xhabn0",
+        "title": "换新版教材后对照目录标记变动章节",
+        "phase": 2,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4xihtqr",
+        "title": "两科同步推进，做章节配套习题",
+        "phase": 2,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4x8e3ty",
+        "title": "完成报名与缴费（中国人事考试网）",
+        "phase": 3,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4xmugo1",
+        "title": "近五年真题做两遍：先按章节，再按整卷计时",
+        "phase": 3,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4xjo0u5",
+        "title": "每周两套全真机考模拟，严格按考试时间",
+        "phase": 4,
+        "done": false,
+        "doneAt": ""
+      },
+      {
+        "id": "mxslff4x6xd24",
+        "title": "错题本 + 高频考点回炉，考前一周只保手感",
+        "phase": 4,
+        "done": false,
+        "doneAt": ""
+      }
+    ],
+    "tasksSeeded": true
   }
 }
