@@ -6,7 +6,7 @@
 
 const KEY = 'changruyi_workbench_v1';
 
-const APP_VERSION = 'v91'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
+const APP_VERSION = 'v92'; /* 与 sw.js / index.html 的缓存版本号保持一致；用于「本地旧版本」检测与提示刷新 */
 
 
 
@@ -149,7 +149,14 @@ function defaultState() {
 
     backups: [],
 
-    deletedIds: {} /* 删除笔记的墓碑记录，防止删除后被云端/备份又拉回来；{ id: timestamp } */
+    deletedIds: {}, /* 删除笔记的墓碑记录，防止删除后被云端/备份又拉回来；{ id: timestamp } */
+
+    exam: {
+      examDate: '2027-11-06', /* 2027 中级经济师考试日（预计 11 月上旬周六），可自行修改 */
+      dailyGoal: 60,          /* 每日学习目标（分钟） */
+      checkins: [],           /* { id, date, subject, minutes, note } */
+      tasks: []               /* { id, title, phase, done, doneAt } */
+    }
 
   };
 
@@ -338,6 +345,71 @@ function migrateOrderNet(st) {
   if (n > 0) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn('order net migrate persist failed', e); } }
 }
 
+/* ===================== 经济师备考：常量与数据迁移 ===================== */
+
+/* 四阶段：与《2027 备考时间轴》一致；phase 用 1–4 编号 */
+const EXAM_PHASES = [
+  { id: 1, name: '打基础', range: '现在–3月', desc: '通读教材，搭框架' },
+  { id: 2, name: '强化学科', range: '4–6月', desc: '章节题 + 新大纲' },
+  { id: 3, name: '报名刷题', range: '7–9月', desc: '近五年真题 ×2' },
+  { id: 4, name: '冲刺模考', range: '10月–考前', desc: '机考模拟 + 错题' }
+];
+
+const EXAM_SUBJECTS = ['经济基础知识', '人力资源管理实务'];
+
+/* 首次启用时预置的学习任务清单（用户可自行增删） */
+const EXAM_DEFAULT_TASKS = [
+  { title: '通读《经济基础知识》六大模块教材', phase: 1 },
+  { title: '每天固定 1 小时学习，先求听懂不求背', phase: 1 },
+  { title: '换新版教材后对照目录标记变动章节', phase: 2 },
+  { title: '两科同步推进，做章节配套习题', phase: 2 },
+  { title: '完成报名与缴费（中国人事考试网）', phase: 3 },
+  { title: '近五年真题做两遍：先按章节，再按整卷计时', phase: 3 },
+  { title: '每周两套全真机考模拟，严格按考试时间', phase: 4 },
+  { title: '错题本 + 高频考点回炉，考前一周只保手感', phase: 4 }
+];
+
+/* 幂等迁移：老数据没有 exam 或字段缺失时补齐，不覆盖已有内容 */
+function migrateExam(st) {
+  if (!st.exam || typeof st.exam !== 'object') st.exam = {};
+  const e = st.exam;
+  if (!e.examDate || typeof e.examDate !== 'string') e.examDate = '2027-11-06';
+  if (!Number.isFinite(e.dailyGoal) || e.dailyGoal <= 0) e.dailyGoal = 60;
+  if (!Array.isArray(e.checkins)) e.checkins = [];
+  if (!Array.isArray(e.tasks)) e.tasks = [];
+  if (e.tasks.length === 0 && !e.tasksSeeded) {
+    EXAM_DEFAULT_TASKS.forEach(t => e.tasks.push({ id: uid(), title: t.title, phase: t.phase, done: false, doneAt: '' }));
+    e.tasksSeeded = true;
+  }
+}
+
+/* 距考试天数（含当天）；已过则显示 0 */
+function examDaysLeft() {
+  const e = S.exam || {};
+  const d = new Date((e.examDate || '2027-11-06') + 'T00:00:00');
+  const today = new Date(todayStr() + 'T00:00:00');
+  const n = Math.ceil((d - today) / 86400000);
+  return n > 0 ? n : 0;
+}
+
+/* 连续打卡天数：从今天（或昨天）往回数 */
+function examStreak() {
+  const days = new Set((S.exam && S.exam.checkins || []).map(c => c.date));
+  let cursor = new Date(todayStr() + 'T00:00:00');
+  if (!days.has(todayStr(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let n = 0;
+  while (days.has(todayStr(cursor))) { n++; cursor.setDate(cursor.getDate() - 1); }
+  return n;
+}
+
+function examTodayChecked() {
+  return (S.exam && S.exam.checkins || []).some(c => c.date === todayStr());
+}
+
+function examTotalMinutes() {
+  return (S.exam && S.exam.checkins || []).reduce((s, c) => s + (Number(c.minutes) || 0), 0);
+}
+
 function save() { S._modifiedAt = Date.now(); snapshotIfNeeded(); trimBackups(S); trimDeletedIds(S); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('保存失败：本地存储已满（图片过多）', 'warn'); } pushSync(); updateHomeBadge(); }
 
 /* 清理备份：保留最近 7 天，防止 localStorage 和云端 data.json 体积膨胀 */
@@ -489,7 +561,8 @@ const TITLES = {
   baby: ['女鹅记录', '女鹅的成长日记 · 拉屎打卡 💩'],
 
   ruyi: ['🟠常如意i', '大号常如意i · 出稿笔记'],
-  yaya: ['🌱芽芽Mochi', '小号芽芽Mochi · 出稿笔记']
+  yaya: ['🌱芽芽Mochi', '小号芽芽Mochi · 出稿笔记'],
+  exam: ['📚 经济师备考', '中级经济师 · 人力资源管理 · 2027']
 
 };
 
@@ -529,10 +602,153 @@ function renderView(v) {
 
   else if (v === 'ruyi') renderRuyi();
   else if (v === 'yaya') renderYaya();
+  else if (v === 'exam') renderExam();
 
 }
 
 
+
+/* ===================== 经济师备考页 ===================== */
+
+/* 判断当前处于哪个阶段（按自然日期，用于高亮） */
+function examCurrentPhase() {
+  const now = new Date(); const y = now.getFullYear(), m = now.getMonth() + 1;
+  const key = y * 12 + m;
+  if (key <= 2027 * 12 + 3) return 1;
+  if (key <= 2027 * 12 + 6) return 2;
+  if (key <= 2027 * 12 + 9) return 3;
+  return 4;
+}
+
+function renderExam() {
+  const e = S.exam;
+  const days = examDaysLeft();
+  const streak = examStreak();
+  const checked = examTodayChecked();
+  const totalMin = examTotalMinutes();
+  const goal = e.dailyGoal;
+  const todayMin = (e.checkins || []).filter(c => c.date === todayStr()).reduce((s, c) => s + (Number(c.minutes) || 0), 0);
+  const goalPct = Math.min(100, Math.round(todayMin / goal * 100));
+  const curPhase = examCurrentPhase();
+
+  /* 四阶段进度：按该阶段任务完成比例 */
+  const phasesHTML = EXAM_PHASES.map(p => {
+    const list = (e.tasks || []).filter(t => t.phase === p.id);
+    const done = list.filter(t => t.done).length;
+    const pct = list.length ? Math.round(done / list.length * 100) : 0;
+    const isCur = p.id === curPhase;
+    return `<div class="ex-phase ${isCur ? 'is-cur' : ''}">
+      <div class="ex-phase-top">
+        <span class="ex-phase-no">${p.id}</span>
+        <span class="ex-phase-name">${esc(p.name)}${isCur ? '<span class="ex-now-tag">进行中</span>' : ''}</span>
+        <span class="ex-phase-range">${esc(p.range)}</span>
+      </div>
+      <div class="ex-phase-desc">${esc(p.desc)}</div>
+      <div class="ex-bar"><span class="ex-bar-in" style="width:${pct}%"></span></div>
+      <div class="ex-phase-foot">${done}/${list.length} 项完成</div>
+    </div>`;
+  }).join('');
+
+  /* 任务清单：未完成在前，按阶段排序 */
+  const tasks = (e.tasks || []).slice().sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (a.phase || 0) - (b.phase || 0);
+  });
+  const tasksHTML = tasks.length ? tasks.map(t => {
+    const ph = EXAM_PHASES.find(p => p.id === t.phase);
+    return `<div class="ex-task ${t.done ? 'done' : ''}">
+      <button class="ex-task-check" data-action="ex-task-toggle" data-id="${esc(t.id)}" type="button" title="标记完成">${t.done ? '✓' : ''}</button>
+      <div class="ex-task-body">
+        <div class="ex-task-title">${esc(t.title)}</div>
+        <div class="ex-task-meta">${ph ? '阶段' + ph.id + ' · ' + esc(ph.name) : ''}</div>
+      </div>
+      <button class="ex-task-del" data-action="ex-task-del" data-id="${esc(t.id)}" type="button" title="删除">✕</button>
+    </div>`;
+  }).join('') : '<div class="empty">还没有任务，点右上角添加～</div>';
+
+  /* 最近打卡记录（倒序，最多 8 条） */
+  const recs = (e.checkins || []).slice().reverse().slice(0, 8);
+  const recsHTML = recs.length ? recs.map(c => `<div class="ex-rec">
+    <div class="ex-rec-date">${esc(fmtDateCN(c.date))}</div>
+    <div class="ex-rec-sub">${esc(c.subject || '')}</div>
+    <div class="ex-rec-min">${Number(c.minutes) || 0} 分钟</div>
+    ${c.note ? `<div class="ex-rec-note">${esc(c.note)}</div>` : ''}
+    <button class="ex-rec-del" data-action="ex-checkin-del" data-id="${esc(c.id)}" type="button" title="删除">✕</button>
+  </div>`).join('') : '<div class="empty">还没有打卡记录，今天开始吧～</div>';
+
+  $('#view-exam').innerHTML = `
+    <div class="ex-hero">
+      <div class="ex-hero-main">
+        <div class="ex-hero-label">距 2027 年中级经济师考试</div>
+        <div class="ex-countdown"><b>${days}</b><span>天</span></div>
+        <div class="ex-hero-sub">考试日 ${esc(e.examDate)} <button class="ex-inline-btn" data-action="ex-setting" type="button">修改</button></div>
+      </div>
+      <div class="ex-stats">
+        <div class="ex-stat"><div class="ex-stat-num">${streak}</div><div class="ex-stat-lbl">连续打卡(天)</div></div>
+        <div class="ex-stat"><div class="ex-stat-num">${(Math.round(totalMin / 60 * 10) / 10)}</div><div class="ex-stat-lbl">累计学习(小时)</div></div>
+        <div class="ex-stat"><div class="ex-stat-num">${(e.checkins || []).length}</div><div class="ex-stat-lbl">打卡次数</div></div>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="align-items:start">
+      <div class="card ex-check-card">
+        <div class="card-title"><span class="dot" style="background:var(--rose-deep)"></span>今日打卡
+          <span class="cal-hint" style="margin-left:auto">${checked ? '今日已打卡 ✓' : '还没打卡'}</span>
+        </div>
+        <div class="ex-goal-row">
+          <span>今日 <b>${todayMin}</b> / ${goal} 分钟</span>
+          <span>${goalPct}%</span>
+        </div>
+        <div class="ex-bar ex-bar-lg"><span class="ex-bar-in" style="width:${goalPct}%"></span></div>
+        <div class="ex-field"><label>科目</label>
+          <select id="exSubject">${EXAM_SUBJECTS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+        </div>
+        <div class="ex-field"><label>学习时长（分钟）</label>
+          <input id="exMinutes" type="number" min="1" max="600" value="${goal}" inputmode="numeric" />
+        </div>
+        <div class="ex-field"><label>今天学了什么（选填）</label>
+          <input id="exNote" type="text" placeholder="如：经济学基础 第2章 需求曲线" maxlength="60" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px" data-action="ex-checkin-save" type="button">${checked ? '再记一笔 👍' : '完成打卡 🌿'}</button>
+      </div>
+
+      <div class="card ex-phase-card">
+        <div class="card-title"><span class="dot" style="background:var(--sage-deep)"></span>四阶段进度</div>
+        <div class="ex-phases">${phasesHTML}</div>
+        <div class="ex-phase-tip">当前处于 <b>阶段${curPhase} · ${esc(EXAM_PHASES.find(p => p.id === curPhase).name)}</b>，稳住节奏就好。</div>
+      </div>
+    </div>
+
+    <div class="card ex-task-card">
+      <div class="card-title"><span class="dot" style="background:var(--blue-deep)"></span>学习任务清单
+        <button class="btn btn-sm btn-ghost" style="margin-left:auto" data-action="ex-task-add" type="button">+ 添加任务</button>
+      </div>
+      <div class="ex-tasks">${tasksHTML}</div>
+    </div>
+
+    <div class="card ex-rec-card">
+      <div class="card-title"><span class="dot" style="background:var(--sand-deep)"></span>最近打卡</div>
+      <div class="ex-recs">${recsHTML}</div>
+    </div>
+  `;
+}
+
+/* 首页备考速览卡：距考试天数 / 今日打卡 / 连续天数 / 快捷入口 */
+function examHomeCard() {
+  const days = examDaysLeft();
+  const streak = examStreak();
+  const checked = examTodayChecked();
+  return `<div class="card ex-home-card">
+    <div class="ex-home-left">
+      <div class="ex-home-ico">📚</div>
+      <div>
+        <div class="ex-home-title">中级经济师备考 <span class="ex-home-sub">人力资源管理 · 2027</span></div>
+        <div class="ex-home-days">距考试还有 <b>${days}</b> 天 · 连续打卡 <b>${streak}</b> 天 · 今日${checked ? '已打卡 ✓' : '未打卡'}</div>
+      </div>
+    </div>
+    <button class="btn btn-sm ${checked ? 'btn-ghost' : 'btn-rose'}" data-action="ex-goto-exam" type="button">${checked ? '查看备考' : '去打卡'}</button>
+  </div>`;
+}
 
 /* ===================== 0. 首页 ===================== */
 
@@ -941,6 +1157,8 @@ function renderHome() {
       </div>
 
     </div>
+
+    ${examHomeCard()}
 
     ${renderHomeWeekCalendar()}
 
@@ -4332,6 +4550,76 @@ document.addEventListener('click', e => {
 
     case 'nav': break;
 
+    /* 经济师备考 */
+    case 'ex-goto-exam': showView('exam'); break;
+
+    case 'ex-checkin-save': {
+      const subject = ($('#exSubject') && $('#exSubject').value) || EXAM_SUBJECTS[0];
+      const minutes = parseInt(($('#exMinutes') && $('#exMinutes').value), 10);
+      const note = ($('#exNote') && $('#exNote').value || '').trim();
+      if (!Number.isFinite(minutes) || minutes <= 0) { toast('请填写有效的学习分钟数', 'warn'); break; }
+      S.exam.checkins.push({ id: uid(), date: todayStr(), subject, minutes, note });
+      save(); renderView('exam');
+      toast('打卡成功，坚持就是胜利 🌿'); break;
+    }
+
+    case 'ex-checkin-del': {
+      const i = S.exam.checkins.findIndex(c => c.id === id);
+      if (i > -1) S.exam.checkins.splice(i, 1);
+      save(); renderView('exam'); toast('已删除该条打卡'); break;
+    }
+
+    case 'ex-task-toggle': {
+      const t = S.exam.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; t.doneAt = t.done ? Date.now() : ''; }
+      save(); renderView('exam'); break;
+    }
+
+    case 'ex-task-del': {
+      const i = S.exam.tasks.findIndex(x => x.id === id);
+      if (i > -1) S.exam.tasks.splice(i, 1);
+      save(); renderView('exam'); toast('已删除任务'); break;
+    }
+
+    case 'ex-task-add': {
+      const m = openModal(`
+        <div class="modal-title">添加学习任务</div>
+        <div class="field"><label>任务内容</label><input id="exNewTask" type="text" maxlength="60" placeholder="如：做完第3章章节题" /></div>
+        <div class="field"><label>所属阶段</label>
+          <select id="exNewPhase">${EXAM_PHASES.map(p => `<option value="${p.id}">阶段${p.id} · ${esc(p.name)}（${esc(p.range)}）</option>`).join('')}</select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:10px" data-action="ex-task-save" type="button">保存任务</button>
+      `);
+      setTimeout(() => { const el = $('#exNewTask'); if (el) el.focus(); }, 50);
+      break;
+    }
+
+    case 'ex-task-save': {
+      const title = ($('#exNewTask') && $('#exNewTask').value || '').trim();
+      const phase = parseInt(($('#exNewPhase') && $('#exNewPhase').value), 10) || 1;
+      if (!title) { toast('请填写任务内容', 'warn'); break; }
+      S.exam.tasks.push({ id: uid(), title, phase, done: false, doneAt: '' });
+      save(); closeModal(); renderView('exam'); toast('任务已添加'); break;
+    }
+
+    case 'ex-setting': {
+      openModal(`
+        <div class="modal-title">备考设置</div>
+        <div class="field"><label>考试日期</label><input id="exDateSet" type="date" value="${esc(S.exam.examDate)}" /></div>
+        <div class="field"><label>每日学习目标（分钟）</label><input id="exGoalSet" type="number" min="1" max="600" value="${S.exam.dailyGoal}" /></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:10px" data-action="ex-setting-save" type="button">保存设置</button>
+      `);
+      break;
+    }
+
+    case 'ex-setting-save': {
+      const d = ($('#exDateSet') && $('#exDateSet').value || '').trim();
+      const g = parseInt(($('#exGoalSet') && $('#exGoalSet').value), 10);
+      if (d) S.exam.examDate = d;
+      if (Number.isFinite(g) && g > 0) S.exam.dailyGoal = g;
+      save(); closeModal(); renderView('exam'); toast('设置已保存'); break;
+    }
+
 
 
     /* 首页 */
@@ -5336,6 +5624,7 @@ async function restoreFromPages() {
   const remote = await resp.json();
   if (!remote || typeof remote !== 'object') throw new Error('Pages 数据为空');
   S = Object.assign(defaultState(), remote);
+  migrateExam(S);
   trimBackups(S);
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('Pages 恢复后本地存不下', e); }
   return true;
@@ -5376,6 +5665,7 @@ async function pullSync(force) {
         if ((force || localIsBlank) && !isFreshDefault(remote)) {
 
           S = Object.assign(defaultState(), remote);
+          migrateExam(S);
 
           trimBackups(S); /* 强制恢复时清理云端旧备份，防止体积过大存不进本地 */
 
@@ -5963,6 +6253,7 @@ function restoreFromBackup(idx) {
   if (!snap) return;
 
   S = Object.assign(defaultState(), JSON.parse(JSON.stringify(snap.data)));
+  migrateExam(S);
 
   save(); renderView(currentView); closeModal();
 
@@ -6184,6 +6475,7 @@ $('#syncPill').addEventListener('click', () => { retrySync(); });
 /* 数据迁移（须在常量定义后、渲染前执行）：支出分类合并 + 订单类到手按新公式重算 */
 migrateLedgerCats(S);
 migrateOrderNet(S);
+migrateExam(S);
 
 try { showView('home'); } catch (e) { console.error('首页渲染异常：', e); }
 
