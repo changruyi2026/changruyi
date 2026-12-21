@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1797818010796,
+  "_modifiedAt": 1797818020320,
   "home": {
     "rest": [
       "2026-08-01",
@@ -45,10 +45,6 @@
       {
         "id": "mxhbf0191j1gu",
         "item": "华贸姑苏里*公寓"
-      },
-      {
-        "id": "mxhdn5zaern7d",
-        "item": "海马体小碗*新年照"
       }
     ]
   },
@@ -15185,7 +15181,8 @@
     "mxctxqnlk6ug7": 1796720254156,
     "mxctwe8ieehz7": 1796720257493,
     "mxctvpsp8qtm8": 1796896256287,
-    "mwequaaqbbzl5": 1797212983560
+    "mwequaaqbbzl5": 1797212983560,
+    "mxhdn5zaern7d": 1797818020320
   },
   "exam": {
     "examDate": "2027-11-06",
