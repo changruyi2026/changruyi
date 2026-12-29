@@ -1,5 +1,5 @@
 {
-  "_modifiedAt": 1798503461638,
+  "_modifiedAt": 1798510985433,
   "home": {
     "rest": [
       "2026-08-01",
@@ -2738,14 +2738,6 @@
       "note": "赞藏托管"
     },
     {
-      "id": "mwoeoo0ozf3nt",
-      "date": "2026-11-20",
-      "type": "out",
-      "cat": "小红书",
-      "amount": 16.64,
-      "note": "赞藏托管"
-    },
-    {
       "id": "mwojf5dwewmw2",
       "date": "2026-11-19",
       "type": "in",
@@ -3074,6 +3066,14 @@
       "note": "托管"
     },
     {
+      "id": "mwoeoo0ozf3nt",
+      "date": "2026-11-20",
+      "type": "out",
+      "cat": "小红书",
+      "amount": 16.64,
+      "note": "赞藏托管"
+    },
+    {
       "id": "mwyb9pemfz0dn",
       "date": "2026-11-26",
       "type": "out",
@@ -3178,14 +3178,6 @@
       "note": "社保"
     },
     {
-      "id": "mx057tsi131jb",
-      "date": "2026-11-28",
-      "type": "out",
-      "cat": "梁根",
-      "amount": 5,
-      "note": "游戏点卡"
-    },
-    {
       "id": "mx0585wlejzr2",
       "date": "2026-11-27",
       "type": "out",
@@ -3208,14 +3200,6 @@
       "cat": "早中晚餐",
       "amount": 37.7,
       "note": "午餐"
-    },
-    {
-      "id": "mx064872skpqd",
-      "date": "2026-11-28",
-      "type": "out",
-      "cat": "梁根",
-      "amount": 10,
-      "note": "游戏点卡"
     },
     {
       "id": "mx2ls6v4fdy9k",
@@ -3320,6 +3304,22 @@
       "cat": "外出餐厅",
       "amount": 109,
       "note": "外婆家-根爸和阳阳"
+    },
+    {
+      "id": "mx057tsi131jb",
+      "date": "2026-11-28",
+      "type": "out",
+      "cat": "梁根",
+      "amount": 5,
+      "note": "游戏点卡"
+    },
+    {
+      "id": "mx064872skpqd",
+      "date": "2026-11-28",
+      "type": "out",
+      "cat": "梁根",
+      "amount": 10,
+      "note": "游戏点卡"
     },
     {
       "id": "mx4qolydbgdw4",
@@ -7577,56 +7577,56 @@
     "checkins": [],
     "tasks": [
       {
-        "id": "my7yivcxx26cp",
+        "id": "mxslff4xrga2w",
         "title": "通读《经济基础知识》六大模块教材",
         "phase": 1,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxruywc",
+        "id": "mxslff4xgatwz",
         "title": "每天固定 1 小时学习，先求听懂不求背",
         "phase": 1,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxurbxv",
+        "id": "mxslff4xhabn0",
         "title": "换新版教材后对照目录标记变动章节",
         "phase": 2,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxp0afr",
+        "id": "mxslff4xihtqr",
         "title": "两科同步推进，做章节配套习题",
         "phase": 2,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxn8zc7",
+        "id": "mxslff4x8e3ty",
         "title": "完成报名与缴费（中国人事考试网）",
         "phase": 3,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxg0a8f",
+        "id": "mxslff4xmugo1",
         "title": "近五年真题做两遍：先按章节，再按整卷计时",
         "phase": 3,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxla7wn",
+        "id": "mxslff4xjo0u5",
         "title": "每周两套全真机考模拟，严格按考试时间",
         "phase": 4,
         "done": false,
         "doneAt": ""
       },
       {
-        "id": "my7yivcxx32ed",
+        "id": "mxslff4x6xd24",
         "title": "错题本 + 高频考点回炉，考前一周只保手感",
         "phase": 4,
         "done": false,
